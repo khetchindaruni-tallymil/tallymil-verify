@@ -3,89 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TALLY MIL - Digital Certificate & Warranty</title>
-    <!-- Tailwind CSS -->
+    <title>TALLY MiL - Digital Certificate of Authenticity</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Prompt', sans-serif; }
-        .font-serif-custom { font-family: 'Young Serif', serif; }
+        body {
+            background-color: #080808;
+            font-family: 'Prompt', sans-serif;
+            color: #ffffff;
+        }
+        .font-serif-custom {
+            font-family: 'Cinzel', serif;
+        }
+        .gold-text {
+            background: linear-gradient(to right, #d4af37, #f3e5ab, #c5a059);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* หน้าต่างต้อนรับ (Splash Screen) 7.5 วินาที พร้อมระบบแตะข้ามได้ */
+        #welcome-splash {
+            position: fixed;
+            inset: 0;
+            background-color: #050505;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            cursor: pointer;
+            transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+        }
+        .fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
     </style>
 </head>
-<body class="bg-black text-gray-100 min-h-screen flex items-center justify-center p-4">
+<body class="min-h-screen flex items-center justify-center p-4">
 
-    <!-- Main Container Card -->
-    <div class="w-full max-w-md bg-[#121212] border border-gray-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden my-auto">
+    <!-- 1. หน้าต่างต้อนรับ (Splash Screen) -->
+    <div id="welcome-splash">
+        <h1 class="font-serif-custom text-3xl font-bold tracking-[0.2em] gold-text mb-2">TALLY MIL</h1>
+        <p class="text-[11px] tracking-[0.3em] text-gray-400 uppercase mb-8">WELCOME TO TALLY MIL</p>
         
-        <!-- Header / Logo -->
+        <p class="italic text-gray-200 text-sm max-w-xs leading-relaxed mb-4">
+            "Because you are truly exceptional, we deliver an unforgettable experience crafted solely for you."
+        </p>
+        <p class="text-xs text-gray-400 max-w-xs leading-relaxed">
+            "เพราะคุณพิเศษไม่เหมือนใคร เราจึงมอบประสบการณ์สุดพิเศษ ที่รังสรรค์ขึ้นเพื่อคุณโดยเฉพาะ"
+        </p>
+    </div>
+     <!-- 2. หน้าการ์ดรับประกันดิจิทัล -->
+    <div class="w-full max-w-md bg-[#111111] border border-[#2a2415] rounded-2xl p-6 shadow-2xl">
+        
         <div class="text-center mb-6">
-            <h1 class="font-serif-custom text-2xl text-white tracking-widest uppercase">Tally Mil</h1>
-            <p class="text-[9px] text-gray-400 tracking-[0.2em] mt-1 uppercase">Certificate of Authenticity & Warranty</p>
+            <h1 class="font-serif-custom text-3xl font-bold tracking-widest text-white">TALLY MIL</h1>
+            <p class="text-[10px] tracking-[0.2em] text-gray-400 mt-1">CERTIFICATE OF AUTHENTICITY & WARRANTY</p>
         </div>
 
-        <!-- Authenticity Badge -->
-        <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-xl py-2.5 px-4 text-center mb-6">
-            <span class="text-emerald-400 text-xs font-medium flex items-center justify-center gap-1.5">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                AUTHENTIC & GUARANTEED PRODUCT
-            </span>
+        <div class="bg-[#0b1f14] border border-[#164229] rounded-full py-2 px-4 flex items-center justify-center gap-2 mb-6">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-emerald-400 text-xs font-semibold tracking-wider">AUTHENTIC & GUARANTEED PRODUCT</span>
         </div>
 
-        <!-- Details Section -->
-        <div class="bg-[#1a1a1a] border border-gray-800/80 rounded-2xl p-4 mb-6 space-y-3 text-xs">
-            <div class="flex justify-between border-b border-gray-800 pb-2">
+        <div class="bg-[#161616] border border-[#242424] rounded-xl p-4 space-y-3 text-xs mb-6">
+            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
                 <span class="text-gray-400">รุ่นสินค้า / MODEL:</span>
-                <span id="data-model" class="font-serif-custom text-white">กำลังดึงข้อมูล...</span>
+                <span id="data-model" class="font-medium text-white">กำลังโหลด...</span>
             </div>
-            <div class="flex justify-between border-b border-gray-800 pb-2">
+            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
                 <span class="text-gray-400">รหัสสินค้า / SKU:</span>
-                <span id="data-sku" class="font-mono text-white">--</span>
+                <span id="data-sku" class="font-medium text-white">-</span>
             </div>
-            <div class="flex justify-between border-b border-gray-800 pb-2">
+            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
                 <span class="text-gray-400">ไซส์ / SIZE:</span>
-                <span id="data-size" class="font-serif-custom text-white">กำลังดึงข้อมูล...</span>
+                <span id="data-size" class="font-medium text-white">-</span>
             </div>
-            <div class="flex justify-between border-b border-gray-800 pb-2">
+            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
                 <span class="text-gray-400">สี / COLOR:</span>
-                <span id="data-color" class="font-serif-custom text-white">กำลังดึงข้อมูล...</span>
+                <span id="data-color" class="font-medium text-white">-</span>
             </div>
-            <div class="flex justify-between border-b border-gray-800 pb-2">
+            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
                 <span class="text-gray-400">รหัสชิป / CHIP ID:</span>
-                <span id="data-chip" class="font-mono text-white">--</span>
+                <span id="data-chip" class="font-mono text-gray-300">-</span>
             </div>
-            <div class="flex justify-between border-b border-gray-800 pb-2">
+            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
                 <span class="text-gray-400">ชื่อผู้ถือครอง / REGISTERED OWNER:</span>
-                <span id="data-owner" class="font-serif-custom text-white">กำลังดึงข้อมูล...</span>
+                <span id="data-owner" class="font-serif-custom text-white">-</span>
             </div>
-            <div class="flex justify-between">
+            <div class="flex justify-between items-center">
                 <span class="text-gray-400">วันเริ่มรับประกัน / START DATE:</span>
-                <span id="data-start-date" class="font-mono text-white">--</span>
+                <span id="data-start-date" class="text-gray-300">-</span>
             </div>
         </div>
 
-        <!-- Warranty Countdown / Status Box -->
-        <div style="background-color: #1c1c1c; border: 1px solid rgba(212, 175, 55, 0.35);" class="rounded-xl p-4 text-center mb-6">
-            <p class="text-[10px] text-gray-400 tracking-wider mb-1 whitespace-nowrap">REMAINING WARRANTY / ระยะเวลารับประกัน (1 ปี)</p>
-            <div id="countdown-text" style="color: #d4af37;" class="text-sm font-bold font-mono">
-                กำลังคำนวณเวลา...
-            </div>
+        <div class="bg-[#181510] border border-[#3d3118] rounded-xl p-4 text-center mb-6">
+            <p class="text-[10px] tracking-widest text-gray-400 uppercase mb-1">REMAINING WARRANTY / ระยะเวลารับประกัน (1 ปี)</p>
+            <p id="countdown-text" class="text-base font-semibold text-[#e5c158]">กำลังตรวจสอบ...</p>
         </div>
 
-        <!-- Button LINE VIP -->
-        <a href="https://line.me/R/ti/p/@962dvbat" target="_blank" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); box-shadow: 0 4px 20px rgba(34, 197, 94, 0.3);" class="font-serif-custom w-full text-white font-medium py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
-            <span>👑</span>
-            <span id="btn-text">เข้าร่วม Tally Mil Club / สิทธิพิเศษ VIP</span>
+        <a id="line-btn" href="https://line.me/R/ti/p/@962dvbat" target="_blank" class="w-full bg-[#10b981] hover:bg-[#059669] text-white font-medium text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-lg mb-6">
+            <span>🔥</span>
+            <span id="btn-text">ติดต่อแอดมิน / รับสิทธิ์ VIP</span>
         </a>
 
-        <!-- Footer Text -->
-        <div class="text-center mt-6 space-y-1">
+        <div class="text-center space-y-1">
             <p class="text-[9px] text-gray-500 tracking-widest">OFFICIAL DIGITAL CERTIFICATE - TALLY MIL</p>
             <p class="text-[9px] text-gray-600">ขอบคุณที่เลือกใช้ผลิตภัณฑ์ TALLY MIL</p>
         </div>
     </div><script>
+    // ควบคุมหน้าต่างต้อนรับ 7.5 วินาที หรือแตะเพื่อข้ามทันที
+    window.addEventListener('DOMContentLoaded', () => {
+        const splash = document.getElementById('welcome-splash');
+        if (splash) {
+            const timer = setTimeout(() => {
+                splash.classList.add('fade-out');
+            }, 7500);
+
+            splash.addEventListener('click', () => {
+                clearTimeout(timer);
+                splash.classList.add('fade-out');
+            });
+        }
+    });
+
     // 1. ตั้งค่าการเชื่อมต่อ Supabase
     const SUPABASE_URL = 'https://nzcsgskrqmzboysqwbob.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_pKnUa-Sk_hsyXkMM4VbH8w_I0Dy5yDb';
@@ -114,6 +158,7 @@
             document.getElementById('data-owner').innerText = item.customer_name;
             document.getElementById('data-owner').className = "font-serif-custom text-white";
             document.getElementById('data-start-date').innerText = item.activated_at || "-";
+            document.getElementById('btn-text').innerText = "ติดต่อแอดมิน / รับสิทธิ์ VIP";
             startCountdown(item.activated_at);
         }
     }
@@ -159,8 +204,6 @@
                 .single();
 
             if (error || !data) {
-                console.log("ไม่พบข้อมูลในระบบ ใช้ค่าเริ่มต้น");
-                // ค่าสำรองถ้าหาชิปไม่พบในฐานข้อมูล
                 renderData({
                     model: "Hexag Bovin",
                     sku: "HB-STD",
@@ -170,7 +213,6 @@
                     activated_at: null
                 });
             } else {
-                // แสดงข้อมูลจริงที่ดึงมาจาก Supabase
                 renderData(data);
             }
         } catch (err) {
@@ -178,8 +220,8 @@
         }
     }
 
-    // เรียกใช้งานฟังก์ชันดึงข้อมูลทันทีที่เปิดหน้าเว็บ
     fetchWarrantyData();
-</script>    
+</script>
+
 </body>
-</html>
+</html>    
