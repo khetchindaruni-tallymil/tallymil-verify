@@ -169,9 +169,9 @@
             document.getElementById('countdown-text').innerText = "ยังไม่ได้เริ่มนับประกัน";
             return;
         }
-        var startDate = new Date(startDateStr);
-        var endDate = new Date(startDate.getTime() + (365 * 24 * 60 * 60 * 1000));
-
+var parts = String(startDateStr).split('T')[0].split('-');
+var startDate = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
+var endDate = new Date(startDate.getTime() + (366 * 24 * 60 * 60 * 1000));
         function updateTimer() {
             var now = new Date();
             var diff = endDate - now;
