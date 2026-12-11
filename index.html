@@ -6,18 +6,18 @@
     <title>TALLY MiL - Digital Certificate of Authenticity</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:wght@500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+Thai:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             background-color: #050504;
-            font-family: 'Prompt', sans-serif;
+            font-family: 'Young Serif', 'Noto Serif Thai', 'Playfair Display', serif;
             color: #f5eedc;
         }
         .font-serif-custom {
-            font-family: 'Cinzel', 'Playfair Display', serif;
+            font-family: 'Young Serif', 'Cinzel', 'Playfair Display', 'Noto Serif Thai', serif;
         }
         .font-value-serif {
-            font-family: 'Playfair Display', 'Prompt', serif;
+            font-family: 'Young Serif', 'Playfair Display', 'Noto Serif Thai', serif;
         }
         .gold-text {
             background: linear-gradient(to right, #d4af37, #f5e6b3, #c5a059);
@@ -60,7 +60,7 @@
         </p>
     </div>
 
-    <!-- 2. หน้าการ์ดรับประกันดิจิทัล (โทนสีและเลย์เอาต์แบบรูปแรก + ข้อมูลครบแบบรูปที่สอง) -->
+    <!-- 2. หน้าการ์ดรับประกันดิจิทัล -->
     <div class="w-full max-w-md bg-[#12110d] border border-[#2c2516] rounded-3xl p-6 shadow-2xl">
         
         <!-- โลโก้และหัวข้อ -->
@@ -75,7 +75,7 @@
             <span class="text-[#34d399] text-xs font-semibold tracking-wider">AUTHENTIC & GUARANTEED PRODUCT</span>
         </div>
 
-        <!-- กล่องข้อมูลสินค้าและเจ้าของ (เลย์เอาต์ซ้อนบน-ล่างแบบรูปแรก) -->
+        <!-- กล่องข้อมูลสินค้าและเจ้าของ -->
         <div class="bg-[#181713] border border-[#292419] rounded-2xl p-5 space-y-4 mb-5">
             <div>
                 <p class="text-[11px] text-[#8f897d] mb-0.5">รุ่นสินค้า / <span class="uppercase tracking-wider">MODEL:</span></p>
@@ -113,9 +113,11 @@
             </div>
         </div>
 
-        <!-- กล่องนับถอยหลังรับประกัน (กรอบน้ำตาลทองแบบรูปแรก) -->
+        <!-- กล่องนับถอยหลังรับประกัน (บังคับให้อยู่บรรทัดเดียว ไม่ตกคำว่า ปี) -->
         <div class="bg-[#1b150e] border border-[#543b22] rounded-2xl p-4 text-center mb-5">
-            <p class="text-[10px] tracking-[0.14em] text-[#c4925a] uppercase mb-1.5">REMAINING WARRANTY / ระยะเวลารับประกันคงเหลือ (1 ปี)</p>
+            <p class="text-[9.5px] sm:text-[10px] tracking-[0.06em] text-[#c4925a] uppercase mb-1.5 whitespace-nowrap">
+                REMAINING WARRANTY / ระยะเวลารับประกัน (1 ปี)
+            </p>
             <p id="countdown-text" class="font-value-serif text-lg font-semibold text-[#f7ecd0]">กำลังตรวจสอบ...</p>
         </div>
 
