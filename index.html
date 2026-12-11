@@ -6,18 +6,21 @@
     <title>TALLY MiL - Digital Certificate of Authenticity</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:wght@500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         body {
-            background-color: #080808;
+            background-color: #050504;
             font-family: 'Prompt', sans-serif;
-            color: #ffffff;
+            color: #f5eedc;
         }
         .font-serif-custom {
-            font-family: 'Cinzel', serif;
+            font-family: 'Cinzel', 'Playfair Display', serif;
+        }
+        .font-value-serif {
+            font-family: 'Playfair Display', 'Prompt', serif;
         }
         .gold-text {
-            background: linear-gradient(to right, #d4af37, #f3e5ab, #c5a059);
+            background: linear-gradient(to right, #d4af37, #f5e6b3, #c5a059);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -25,7 +28,7 @@
         #welcome-splash {
             position: fixed;
             inset: 0;
-            background-color: #050505;
+            background-color: #050504;
             z-index: 50;
             display: flex;
             flex-direction: column;
@@ -46,75 +49,90 @@
 
     <!-- 1. หน้าต่างต้อนรับ (Splash Screen) -->
     <div id="welcome-splash">
-        <h1 class="font-serif-custom text-3xl font-bold tracking-[0.2em] gold-text mb-2">TALLY MIL</h1>
-        <p class="text-[11px] tracking-[0.3em] text-gray-400 uppercase mb-8">WELCOME TO TALLY MIL</p>
+        <h1 class="font-serif-custom text-3xl font-bold tracking-[0.18em] gold-text mb-2">TALLY MiL</h1>
+        <p class="text-[11px] tracking-[0.3em] text-[#a39880] uppercase mb-8">WELCOME TO TALLY MiL</p>
         
-        <p class="italic text-gray-200 text-sm max-w-xs leading-relaxed mb-4">
+        <p class="italic text-[#f3e5ab] text-sm max-w-xs leading-relaxed mb-4">
             "Because you are truly exceptional, we deliver an unforgettable experience crafted solely for you."
         </p>
-        <p class="text-xs text-gray-400 max-w-xs leading-relaxed">
+        <p class="text-xs text-[#9c927d] max-w-xs leading-relaxed">
             "เพราะคุณพิเศษไม่เหมือนใคร เราจึงมอบประสบการณ์สุดพิเศษ ที่รังสรรค์ขึ้นเพื่อคุณโดยเฉพาะ"
         </p>
     </div>
-     <!-- 2. หน้าการ์ดรับประกันดิจิทัล -->
-    <div class="w-full max-w-md bg-[#111111] border border-[#2a2415] rounded-2xl p-6 shadow-2xl">
+
+    <!-- 2. หน้าการ์ดรับประกันดิจิทัล (โทนสีและเลย์เอาต์แบบรูปแรก + ข้อมูลครบแบบรูปที่สอง) -->
+    <div class="w-full max-w-md bg-[#12110d] border border-[#2c2516] rounded-3xl p-6 shadow-2xl">
         
-        <div class="text-center mb-6">
-            <h1 class="font-serif-custom text-3xl font-bold tracking-widest text-white">TALLY MIL</h1>
-            <p class="text-[10px] tracking-[0.2em] text-gray-400 mt-1">CERTIFICATE OF AUTHENTICITY & WARRANTY</p>
+        <!-- โลโก้และหัวข้อ -->
+        <div class="text-center mb-5">
+            <h1 class="font-serif-custom text-3xl font-bold tracking-[0.12em] text-[#f5e7b8]">TALLY MiL</h1>
+            <p class="text-[10px] tracking-[0.22em] text-[#b89758] mt-1.5 font-medium">CERTIFICATE OF AUTHENTICITY & WARRANTY</p>
         </div>
 
-        <div class="bg-[#0b1f14] border border-[#164229] rounded-full py-2 px-4 flex items-center justify-center gap-2 mb-6">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-emerald-400 text-xs font-semibold tracking-wider">AUTHENTIC & GUARANTEED PRODUCT</span>
+        <!-- แถบสถานะของแท้ -->
+        <div class="bg-[#0c2117] border border-[#1d5e3f] rounded-full py-2.5 px-4 flex items-center justify-center gap-2 mb-5">
+            <span class="text-[#34d399] text-xs font-bold">✓</span>
+            <span class="text-[#34d399] text-xs font-semibold tracking-wider">AUTHENTIC & GUARANTEED PRODUCT</span>
         </div>
 
-        <div class="bg-[#161616] border border-[#242424] rounded-xl p-4 space-y-3 text-xs mb-6">
-            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
-                <span class="text-gray-400">รุ่นสินค้า / MODEL:</span>
-                <span id="data-model" class="font-medium text-white">กำลังโหลด...</span>
+        <!-- กล่องข้อมูลสินค้าและเจ้าของ (เลย์เอาต์ซ้อนบน-ล่างแบบรูปแรก) -->
+        <div class="bg-[#181713] border border-[#292419] rounded-2xl p-5 space-y-4 mb-5">
+            <div>
+                <p class="text-[11px] text-[#8f897d] mb-0.5">รุ่นสินค้า / <span class="uppercase tracking-wider">MODEL:</span></p>
+                <p id="data-model" class="font-value-serif text-base font-semibold text-[#f7ecd0]">กำลังโหลด...</p>
             </div>
-            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
-                <span class="text-gray-400">รหัสสินค้า / SKU:</span>
-                <span id="data-sku" class="font-medium text-white">-</span>
+
+            <div>
+                <p class="text-[11px] text-[#8f897d] mb-0.5">รหัสสินค้า / <span class="uppercase tracking-wider">SKU:</span></p>
+                <p id="data-sku" class="font-value-serif text-base font-semibold text-[#f7ecd0]">-</p>
             </div>
-            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
-                <span class="text-gray-400">ไซส์ / SIZE:</span>
-                <span id="data-size" class="font-medium text-white">-</span>
+
+            <div>
+                <p class="text-[11px] text-[#8f897d] mb-0.5">ไซส์ / <span class="uppercase tracking-wider">SIZE:</span></p>
+                <p id="data-size" class="font-value-serif text-base font-semibold text-[#f7ecd0]">-</p>
             </div>
-            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
-                <span class="text-gray-400">สี / COLOR:</span>
-                <span id="data-color" class="font-medium text-white">-</span>
+
+            <div>
+                <p class="text-[11px] text-[#8f897d] mb-0.5">สี / <span class="uppercase tracking-wider">COLOR:</span></p>
+                <p id="data-color" class="font-value-serif text-base font-semibold text-[#f7ecd0]">-</p>
             </div>
-            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
-                <span class="text-gray-400">รหัสชิป / CHIP ID:</span>
-                <span id="data-chip" class="font-mono text-gray-300">-</span>
+
+            <div>
+                <p class="text-[11px] text-[#8f897d] mb-0.5">รหัสชิป / <span class="uppercase tracking-wider">CHIP ID:</span></p>
+                <p id="data-chip" class="font-mono text-sm font-medium text-[#e8dcc0] tracking-wide">-</p>
             </div>
-            <div class="flex justify-between items-center border-b border-[#222] pb-2.5">
-                <span class="text-gray-400">ชื่อผู้ถือครอง / REGISTERED OWNER:</span>
-                <span id="data-owner" class="font-serif-custom text-white">-</span>
+
+            <div>
+                <p class="text-[11px] text-[#8f897d] mb-0.5">ชื่อผู้ถือครอง / <span class="uppercase tracking-wider">REGISTERED OWNER:</span></p>
+                <p id="data-owner" class="font-value-serif text-base font-semibold text-[#f7ecd0]">-</p>
             </div>
-            <div class="flex justify-between items-center">
-                <span class="text-gray-400">วันเริ่มรับประกัน / START DATE:</span>
-                <span id="data-start-date" class="text-gray-300">-</span>
+
+            <div>
+                <p class="text-[11px] text-[#8f897d] mb-0.5">วันเริ่มรับประกัน / <span class="uppercase tracking-wider">START DATE:</span></p>
+                <p id="data-start-date" class="font-value-serif text-base font-semibold text-[#f7ecd0]">-</p>
             </div>
         </div>
 
-        <div class="bg-[#181510] border border-[#3d3118] rounded-xl p-4 text-center mb-6">
-            <p class="text-[10px] tracking-widest text-gray-400 uppercase mb-1">REMAINING WARRANTY / ระยะเวลารับประกัน (1 ปี)</p>
-            <p id="countdown-text" class="text-base font-semibold text-[#e5c158]">กำลังตรวจสอบ...</p>
+        <!-- กล่องนับถอยหลังรับประกัน (กรอบน้ำตาลทองแบบรูปแรก) -->
+        <div class="bg-[#1b150e] border border-[#543b22] rounded-2xl p-4 text-center mb-5">
+            <p class="text-[10px] tracking-[0.14em] text-[#c4925a] uppercase mb-1.5">REMAINING WARRANTY / ระยะเวลารับประกันคงเหลือ (1 ปี)</p>
+            <p id="countdown-text" class="font-value-serif text-lg font-semibold text-[#f7ecd0]">กำลังตรวจสอบ...</p>
         </div>
 
-        <a id="line-btn" href="https://line.me/R/ti/p/@962dvbat" target="_blank" class="w-full bg-[#10b981] hover:bg-[#059669] text-white font-medium text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-lg mb-6">
+        <!-- ปุ่มติดต่อแอดมิน / รับสิทธิ์ VIP -->
+        <a id="line-btn" href="https://line.me/R/ti/p/@962dvbat" target="_blank" class="w-full bg-[#10b981] hover:bg-[#059669] text-white font-medium text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-lg mb-5">
             <span>🔥</span>
             <span id="btn-text">ติดต่อแอดมิน / รับสิทธิ์ VIP</span>
         </a>
 
+        <!-- ส่วนท้ายการ์ด -->
         <div class="text-center space-y-1">
-            <p class="text-[9px] text-gray-500 tracking-widest">OFFICIAL DIGITAL CERTIFICATE - TALLY MIL</p>
-            <p class="text-[9px] text-gray-600">ขอบคุณที่เลือกใช้ผลิตภัณฑ์ TALLY MIL</p>
+            <p class="text-[9px] text-[#787266] tracking-[0.18em]">OFFICIAL DIGITAL CERTIFICATE - TALLY MiL</p>
+            <p class="text-[9px] text-[#635e54]">ขอบคุณที่เลือกใช้ผลิตภัณฑ์ TALLY MiL</p>
         </div>
-    </div><script>
+    </div>
+
+<script>
     // ควบคุมหน้าต่างต้อนรับ 7.5 วินาที หรือแตะเพื่อข้ามทันที
     window.addEventListener('DOMContentLoaded', () => {
         const splash = document.getElementById('welcome-splash');
@@ -150,13 +168,13 @@
         // เช็คสถานะการลงทะเบียนเจ้าของ
         if (!item.customer_name || item.customer_name === "ยังไม่ได้ลงทะเบียน" || item.customer_name.trim() === "") {
             document.getElementById('data-owner').innerText = "ยังไม่ได้ลงทะเบียน";
-            document.getElementById('data-owner').className = "font-serif-custom text-yellow-500 font-bold";
+            document.getElementById('data-owner').className = "font-value-serif text-base font-bold text-[#eab308]";
             document.getElementById('data-start-date').innerText = "รอเปิดใช้งาน";
             document.getElementById('countdown-text').innerText = "สแกนเพื่อเริ่มรับประกัน 1 ปี";
             document.getElementById('btn-text').innerText = "ลงทะเบียนเปิดรับประกัน / รับสิทธิ์ VIP";
         } else {
             document.getElementById('data-owner').innerText = item.customer_name;
-            document.getElementById('data-owner').className = "font-serif-custom text-white";
+            document.getElementById('data-owner').className = "font-value-serif text-base font-semibold text-[#f7ecd0]";
             document.getElementById('data-start-date').innerText = item.activated_at || "-";
             document.getElementById('btn-text').innerText = "ติดต่อแอดมิน / รับสิทธิ์ VIP";
             startCountdown(item.activated_at);
@@ -169,9 +187,10 @@
             document.getElementById('countdown-text').innerText = "ยังไม่ได้เริ่มนับประกัน";
             return;
         }
-var parts = String(startDateStr).split('T')[0].split('-');
-var startDate = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
-var endDate = new Date(startDate.getTime() + (366 * 24 * 60 * 60 * 1000));
+        var parts = String(startDateStr).split('T')[0].split('-');
+        var startDate = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
+        var endDate = new Date(startDate.getTime() + (366 * 24 * 60 * 60 * 1000));
+
         function updateTimer() {
             var now = new Date();
             var diff = endDate - now;
@@ -187,7 +206,7 @@ var endDate = new Date(startDate.getTime() + (366 * 24 * 60 * 60 * 1000));
             var seconds = Math.floor((diff % (1000 * 60)) / 1000);
 
             document.getElementById('countdown-text').innerText = 
-                days + " วัน " + hours + " ชม. " + minutes + " นาที " + seconds + " วินาที";
+                days + " วัน " + hours + "ชม. " + minutes + "น. " + seconds + "วินาที";
         }
 
         updateTimer();
@@ -224,4 +243,4 @@ var endDate = new Date(startDate.getTime() + (366 * 24 * 60 * 60 * 1000));
 </script>
 
 </body>
-</html>    
+</html>
