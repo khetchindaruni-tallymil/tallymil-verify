@@ -35,6 +35,67 @@
             font-size: 20px;
             letter-spacing: 1px;
         }
+
+        /* กล่องค้นหา CHIP ID เพื่อแก้ไขข้อมูลเดิม */
+        .lookup-box {
+            background: #1a170e;
+            border: 1px solid #5c491a;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 20px;
+        }
+        .lookup-row {
+            display: flex;
+            gap: 8px;
+        }
+        .lookup-row input {
+            flex: 1;
+        }
+        .btn-lookup {
+            padding: 0 14px;
+            background: #2a220e;
+            color: #f3e5ab;
+            border: 1px solid #d4af37;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .btn-lookup:hover {
+            background: #d4af37;
+            color: #000;
+        }
+        .btn-reset {
+            padding: 0 10px;
+            background: transparent;
+            color: #aaa;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            font-size: 12px;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .btn-reset:hover {
+            color: #fff;
+            border-color: #777;
+        }
+        #lookup-status {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #c5a059;
+            min-height: 16px;
+        }
+        .divider {
+            border: none;
+            border-top: 1px solid #262114;
+            margin-bottom: 18px;
+        }
+
         .form-group {
             margin-bottom: 15px;
         }
@@ -67,6 +128,7 @@
             border-radius: 8px;
             font-size: 15px;
             font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
             margin-top: 10px;
             transition: all 0.2s;
@@ -114,6 +176,7 @@
             border-radius: 8px;
             font-size: 14px;
             font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
             width: 100%;
             transition: background 0.2s;
@@ -125,7 +188,20 @@
 
 <div class="admin-card">
     <h2>TALLY MiL - บันทึกข้อมูล & สร้างลิงก์ NFC</h2>
-    
+
+    <!-- กล่องค้นหา CHIP ID เพื่อดึงข้อมูลเดิมมาแก้ไข -->
+    <div class="lookup-box">
+        <label for="search_chip_id">🔍 ค้นหาข้อมูลเดิมด้วย CHIP ID (เพื่อลงทะเบียน/แก้ข้อมูลลูกค้า):</label>
+        <div class="lookup-row">
+            <input type="text" id="search_chip_id" placeholder="เช่น 04872A823C2090">
+            <button type="button" class="btn-lookup" onclick="fetchChipData()">ดึงข้อมูล</button>
+            <button type="button" class="btn-reset" onclick="resetFormMode()">ล้าง</button>
+        </div>
+        <div id="lookup-status">กรอก CHIP ID แล้วกด "ดึงข้อมูล" หากมีข้อมูลในระบบอยู่แล้ว</div>
+    </div>
+
+    <hr class="divider">
+
     <form id="adminForm">
         <div class="form-group">
             <label>รหัสชิป (CHIP ID / UID):</label>
@@ -173,7 +249,7 @@
             <input type="date" id="activated_at">
         </div>
 
-        <button type="submit" class="btn-submit">บันทึกข้อมูลและสร้างลิงก์ NFC</button>
+        <button type="submit" id="btn-save" class="btn-submit">บันทึกข้อมูลและสร้างลิงก์ NFC</button>
     </form>
 
     <div id="alert-msg"></div>
@@ -191,13 +267,95 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_pKnUa-Sk_hsyXkMM4VbH8w_I0Dy5yDb';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    document.getElementById('activated_at').value = new Date().toISOString().split('T')[0];
+    function getTodayLocalDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    document.getElementById('activated_at').value = getTodayLocalDate();
 
     let generatedLink = "";
+    let isEditingExisting = false;
+
+    async function fetchChipData() {
+        const rawSearch = document.getElementById('search_chip_id').value.trim();
+        const cleanedChip = rawSearch.replace(/:/g, '');
+        const statusEl = document.getElementById('lookup-status');
+        const saveBtn = document.getElementById('btn-save');
+
+        if (!cleanedChip) {
+            statusEl.style.color = '#facc15';
+            statusEl.innerText = 'กรุณากรอกรหัส CHIP ID ก่อนกดดึงข้อมูลครับ';
+            return;
+        }
+
+        statusEl.style.color = '#facc15';
+        statusEl.innerText = 'กำลังค้นหาข้อมูลในระบบ...';
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('warranties')
+                .select('*')
+                .eq('chip_id', cleanedChip)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (!data) {
+                isEditingExisting = false;
+                saveBtn.innerText = 'บันทึกข้อมูลและสร้างลิงก์ NFC';
+                statusEl.style.color = '#f87171';
+                statusEl.innerText = `ไม่พบ CHIP ID "${cleanedChip}" ในระบบ — กรอกข้อมูลด้านล่างเพื่อสร้างใหม่ได้เลย`;
+                return;
+            }
+
+            document.getElementById('chip_id').value = data.chip_id || cleanedChip;
+            document.getElementById('model').value = data.model || '';
+            document.getElementById('sku').value = data.sku || '';
+            document.getElementById('size').value = data.size || '';
+            document.getElementById('color').value = data.color || '';
+
+            const ownerVal = (data.customer_name || '').trim();
+            document.getElementById('customer_name').value =
+                (!ownerVal || ownerVal === 'ยังไม่ได้ลงทะเบียน') ? '' : ownerVal;
+
+            document.getElementById('phone').value = data.phone || '';
+            document.getElementById('line_id').value = data.line_id || '';
+
+            if (data.activated_at) {
+                document.getElementById('activated_at').value = String(data.activated_at).split('T')[0];
+            } else {
+                document.getElementById('activated_at').value = getTodayLocalDate();
+            }
+
+            isEditingExisting = true;
+            saveBtn.innerText = 'บันทึกการแก้ไขข้อมูลลูกค้า';
+            statusEl.style.color = '#4ade80';
+            statusEl.innerText = `✓ ดึงข้อมูลสำเร็จ (${data.model || '-'} / ${data.sku || '-'}) — แก้ไขชื่อ เบอร์โทร และวันเริ่มประกันแล้วกดบันทึกได้เลย`;
+        } catch (err) {
+            statusEl.style.color = '#f87171';
+            statusEl.innerText = '❌ ดึงข้อมูลไม่สำเร็จ: ' + err.message;
+        }
+    }
+
+    function resetFormMode() {
+        isEditingExisting = false;
+        document.getElementById('adminForm').reset();
+        document.getElementById('search_chip_id').value = '';
+        document.getElementById('activated_at').value = getTodayLocalDate();
+        document.getElementById('btn-save').innerText = 'บันทึกข้อมูลและสร้างลิงก์ NFC';
+        document.getElementById('lookup-status').style.color = '#c5a059';
+        document.getElementById('lookup-status').innerText = 'ล้างฟอร์มเรียบร้อย พร้อมสร้างรายการใหม่';
+        document.getElementById('alert-msg').style.display = 'none';
+        document.getElementById('nfc-box').style.display = 'none';
+    }
 
     document.getElementById('adminForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+
         const alertMsg = document.getElementById('alert-msg');
         const nfcBox = document.getElementById('nfc-box');
         alertMsg.style.display = 'none';
@@ -208,7 +366,7 @@
 
         let dateInput = document.getElementById('activated_at').value;
         if (!dateInput) {
-            dateInput = new Date().toISOString().split('T')[0];
+            dateInput = getTodayLocalDate();
         }
 
         // เพิ่มฟิลด์ sku เข้าไปใน payload ที่จะส่งเข้า Supabase
@@ -232,7 +390,9 @@
             if (error) throw error;
 
             alertMsg.className = 'success';
-            alertMsg.innerText = '✓ บันทึกข้อมูลและ SKU สำเร็จเรียบร้อย!';
+            alertMsg.innerText = isEditingExisting
+                ? '✓ อัปเดตข้อมูลลูกค้าและ SKU สำเร็จเรียบร้อย!'
+                : '✓ บันทึกข้อมูลและ SKU สำเร็จเรียบร้อย!';
             alertMsg.style.display = 'block';
 
             // สร้างลิงก์ NFC อัตโนมัติ
