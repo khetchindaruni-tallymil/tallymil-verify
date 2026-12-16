@@ -45,6 +45,7 @@
       font-weight: 600;
       color: #e2c799;
       margin-bottom: 24px;
+      word-break: break-word;
     }
     p {
       font-size: 14px;
@@ -81,9 +82,16 @@
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const rawName = params.get("name");
-    const customerName = rawName && rawName.trim() !== "" ? rawName.trim() : "คุณลูกค้าคนพิเศษ";
+    let rawName = params.get("name") || "";
 
+    // ตัดส่วนลิงก์หรือวงเล็บที่อาจเผลอติดมาออก
+    rawName = rawName
+      .replace(/\]\(https?:\/\/[^\s)]+\)/gi, "")
+      .replace(/https?:\/\/\S+/gi, "")
+      .replace(/[\[\]()]/g, "")
+      .trim();
+
+    const customerName = rawName !== "" ? rawName : "คุณลูกค้าคนพิเศษ";
     document.getElementById("nameDisplay").textContent = customerName;
 
     function speakWelcome() {
@@ -93,7 +101,7 @@
       }
 
       window.speechSynthesis.cancel();
-      const message = `สวัสดี ${customerName} ยินดีต้อนรับสู่ แทลลี่ มิล ค่ะ`;
+      const message = `สวัสดี ${customerName} ยินดีต้อนรับสู่ แทลลี่ มิล`;
       const utterance = new SpeechSynthesisUtterance(message);
       utterance.lang = "th-TH";
       utterance.rate = 0.95;
