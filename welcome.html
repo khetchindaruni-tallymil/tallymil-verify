@@ -159,11 +159,11 @@
 
     const isPureEnglishName = rawName !== "" && /^[A-Za-z0-9\s.'-]+$/.test(rawName);
     let currentLang = paramLang === "en" || (!paramLang && isPureEnglishName) ? "en" : "th";
-
     const customerName = rawName || (currentLang === "en" ? "Special Guest" : "คุณลูกค้าคนพิเศษ");
 
     let audioCtx = null;
     let bgmTimer = null;
+    let speakTimer = null;
     let masterGain = null;
     let isPlaying = false;
 
@@ -234,16 +234,13 @@
       osc.stop(startTime + duration + 0.02);
     }
 
-    // ดนตรีจังหวะสดใสตื่นเต้นตอนเปิดกล่อง
     function playExcitingIntro() {
       ensureAudioContext();
       const now = audioCtx.currentTime;
-
-      // คอร์ด/โน้ตสไตล์ upbeat arpeggio ที่ฟังแล้วคึกคักตื่นเต้น
       const notes = [
-        523.25, 659.25, 783.99, 1046.50, // C5 E5 G5 C6
-        783.99, 880.00, 987.77, 1174.66, // G5 A5 B5 D6
-        1046.50, 1318.51, 1567.98         // C6 E6 G6 (ฟินาเล่ตื่นเต้น)
+        523.25, 659.25, 783.99, 1046.50,
+        783.99, 880.00, 987.77, 1174.66,
+        1046.50, 1318.51, 1567.98
       ];
 
       notes.forEach((freq, idx) => {
@@ -253,20 +250,19 @@
       });
     }
 
-    // ดนตรีคลอจังหวะเบา ๆ ต่อเนื่องระหว่างพูด
     function startSoftBackgroundLoop() {
       clearInterval(bgmTimer);
       const loopNotes = [523.25, 659.25, 783.99, 659.25];
       let step = 0;
 
       if (masterGain && audioCtx) {
-        masterGain.gain.setTargetAtTime(0.065, audioCtx.currentTime, 0.15);
+        masterGain.gain.setTargetAtTime(0.055, audioCtx.currentTime, 0.15);
       }
 
       bgmTimer = setInterval(() => {
         if (!isPlaying || !audioCtx) return;
         const now = audioCtx.currentTime;
-        playTone(loopNotes[step % loopNotes.length], now, 0.24, "sine", 0.18);
+        playTone(loopNotes[step % loopNotes.length], now, 0.24, "sine", 0.16);
         step++;
       }, 420);
     }
@@ -274,17 +270,15 @@
     function pickVoice(langCode) {
       if (!("speechSynthesis" in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
-      const prefix = langCode.toLowerCase();
+      const prefix = langCode.toLowerCase().split("-")[0];
       return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
     }
 
-    function speakGreeting() {
+    function queueSpeech() {
       if (!("speechSynthesis" in window)) {
         document.getElementById("statusText").textContent = "อุปกรณ์นี้ไม่รองรับการอ่านออกเสียง";
         return;
       }
-
-      window.speechSynthesis.cancel();
 
       const cleanName = customerName.replace(/^คุณ\s*/, "").trim() || (currentLang === "en" ? "Guest" : "ลูกค้าคนพิเศษ");
       const textToSpeak =
@@ -294,8 +288,9 @@
 
       const utterance = new SpeechSynthesisUtterance(textToSpeak);
       utterance.lang = currentLang === "en" ? "en-US" : "th-TH";
-      utterance.rate = currentLang === "en" ? 0.98 : 0.96;
-      utterance.pitch = 1.06;
+      utterance.rate = currentLang === "en" ? 0.96 : 0.94;
+      utterance.pitch = 1.05;
+      utterance.volume = 1.0;
 
       const matchedVoice = pickVoice(utterance.lang);
       if (matchedVoice) {
@@ -303,15 +298,11 @@
       }
 
       utterance.onend = () => {
-        setTimeout(() => {
-          stopAll();
-        }, 1200);
+        setTimeout(() => stopAll(), 1000);
       };
 
       utterance.onerror = () => {
-        setTimeout(() => {
-          stopAll();
-        }, 1200);
+        setTimeout(() => stopAll(), 1000);
       };
 
       window.speechSynthesis.speak(utterance);
@@ -323,21 +314,31 @@
       document.getElementById("statusText").textContent =
         currentLang === "en" ? "Playing intro & welcome..." : "กำลังเปิดดนตรีและกล่าวต้อนรับ...";
 
-      // 1. เล่นดนตรีตื่นเต้นนำก่อน
+      // ปลุกระบบเสียงพูดบน iPhone Safari ทันทีที่นิ้วแตะปุ่ม (พูดเว้นจังหวะสั้น ๆ เพื่อรอดนตรีเปิด)
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const unlockUtterance = new SpeechSynthesisUtterance(" ");
+        unlockUtterance.volume = 0;
+        window.speechSynthesis.speak(unlockUtterance);
+      }
+
+      // 1. เล่นดนตรีตื่นเต้นนำทันที
       playExcitingIntro();
 
-      // 2. ลดระดับเสียงดนตรีเป็นเสียงคลอเบา ๆ แล้วเริ่มพูดต้อนรับ
-      setTimeout(() => {
+      // 2. ลดเสียงดนตรีเป็นคลอเบา ๆ และพูดทักทาย
+      speakTimer = setTimeout(() => {
         if (!isPlaying) return;
         startSoftBackgroundLoop();
-        speakGreeting();
-      }, 1450);
+        queueSpeech();
+      }, 1350);
     }
 
     function stopAll() {
       isPlaying = false;
       clearInterval(bgmTimer);
+      clearTimeout(speakTimer);
       bgmTimer = null;
+      speakTimer = null;
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -349,6 +350,7 @@
     }
 
     if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
       window.speechSynthesis.onvoiceschanged = () => {
         window.speechSynthesis.getVoices();
       };
